@@ -1,6 +1,0 @@
-.DS_Store
-node_modules/
-.cursor/
-*.log
-.venv/
-__pycache__/
