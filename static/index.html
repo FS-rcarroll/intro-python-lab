@@ -1,48 +1,54 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Python Fiddle</title>
-<style>
-body{font-family:system-ui,sans-serif;margin:0;background:#1e1e2e;color:#eee}
-header{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#313244}
-h1{font-size:18px;margin:0 auto 0 0}
-button{font-size:16px;padding:8px 16px;border:0;border-radius:6px;cursor:pointer}
-#run{background:#40c057;color:#000;font-weight:bold}
-main{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;height:calc(100vh - 60px);box-sizing:border-box}
-.col{display:flex;flex-direction:column;gap:4px;min-height:0}
-textarea,pre{font:16px/1.4 ui-monospace,Consolas,monospace;background:#11111b;color:#eee;border:1px solid #444;border-radius:6px;padding:8px;margin:0;box-sizing:border-box}
-#code{flex:1;resize:none;tab-size:4}
-#stdin{height:60px;resize:vertical}
-#out{flex:1;overflow:auto;white-space:pre-wrap}
-.err{color:#ff6b6b}
-@media(max-width:700px){main{grid-template-columns:1fr;height:auto}#code{height:50vh}#out{min-height:30vh}}
-</style></head><body>
-<header><h1>🐍 Python Fiddle</h1>
-<button id="reset">Reset</button><button id="run">▶ Run (Ctrl+Enter)</button></header>
-<main>
-<div class="col"><label>Your code</label><textarea id="code" spellcheck="false"></textarea>
-<label>Input for <code>input()</code> (one line per call)</label><textarea id="stdin" spellcheck="false"></textarea></div>
-<div class="col"><label>Output</label><pre id="out"></pre></div>
-</main>
-<script>
-const START='# Welcome! Press Run to try it.\nname = "Python"\nprint("Hello,", name)\n\nfor i in range(3):\n    print("Count:", i)\n';
-const code=document.getElementById('code'),out=document.getElementById('out'),stdin=document.getElementById('stdin');
-code.value=localStorage.getItem('fiddle-code')||START;
-code.addEventListener('input',()=>localStorage.setItem('fiddle-code',code.value));
-code.addEventListener('keydown',e=>{
-  if(e.key==='Tab'){e.preventDefault();document.execCommand('insertText',false,'    ');}
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();}
-});
-document.getElementById('reset').onclick=()=>{if(confirm('Replace your code with the starter code?')){code.value=START;localStorage.removeItem('fiddle-code');}};
-document.getElementById('run').onclick=run;
-async function run(){
-  out.textContent='Running...';
-  try{
-    const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code.value,stdin:stdin.value})});
-    const d=await r.json();
-    out.textContent=d.output;
-    if(d.error){const s=document.createElement('span');s.className='err';s.textContent=d.error;out.appendChild(s);}
-    if(!d.output&&!d.error)out.textContent='(no output)';
-  }catch(e){out.textContent="Could not reach the server. Is the teacher's computer still running it?";}
-}
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python Fiddle</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #1e1e2e; color: #eee; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: #313244; }
+    h1 { font-size: 20px; margin: 0 auto 0 0; }
+    button { font-size: 16px; padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    #run { background: #40c057; color: #000; font-weight: bold; }
+    .status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; min-height: 45px; }
+    progress { width: 140px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px; height: calc(100vh - 105px); }
+    .col { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+    textarea, pre { font: 16px/1.4 ui-monospace, Consolas, monospace; background: #11111b; color: #eee; border: 1px solid #666; border-radius: 6px; padding: 8px; margin: 0; }
+    #code { flex: 1; resize: none; tab-size: 4; }
+    #stdin { height: 80px; resize: vertical; }
+    #out { flex: 1; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .err { color: #ff9a9a; }
+    @media (max-width: 700px) { main { grid-template-columns: 1fr; height: auto; } #code { min-height: 45vh; } #out { min-height: 25vh; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Python Fiddle</h1>
+    <button id="reset" type="button">Reset code</button>
+    <button id="stop" type="button" disabled>Stop</button>
+    <button id="run" type="button" disabled>Run (Ctrl+Enter)</button>
+  </header>
+  <div class="status">
+    <progress id="progress" aria-label="Activity progress"></progress>
+    <span id="status" role="status" aria-live="polite">Loading Python...</span>
+    <button id="retry" type="button" hidden>Retry loading</button>
+    <span id="storage-status" role="status"></span>
+  </div>
+  <main>
+    <div class="col">
+      <label for="code">Your code</label>
+      <textarea id="code" spellcheck="false"></textarea>
+      <label for="stdin">Input for <code>input()</code> (one line per call)</label>
+      <textarea id="stdin" spellcheck="false"></textarea>
+    </div>
+    <div class="col">
+      <label for="out">Output</label>
+      <pre id="out" aria-live="polite"></pre>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
