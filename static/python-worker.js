@@ -15,7 +15,7 @@ async function initialize() {
 }
 
 self.onmessage = async event => {
-  const {code, input} = event.data;
+  const {code, inputBuffer} = event.data;
   let remaining = MAX_OUTPUT;
   let truncated = false;
   function write(text, error = false) {
@@ -30,9 +30,14 @@ self.onmessage = async event => {
       postMessage({type: "output", text: "\n[Output truncated]\n", error: true});
     }
   }
-  const lines = input === "" ? [] : input.split("\n");
-  if (lines.length && lines[lines.length - 1] === "") lines.pop();
-  pyodide.setStdin({stdin: () => lines.length ? lines.shift() : null});
+  const control = new Int32Array(inputBuffer, 0, 2);
+  const inputData = new Uint8Array(inputBuffer, 8);
+  pyodide.setStdin({stdin: () => {
+    Atomics.store(control, 0, 0);
+    postMessage({type: "input-request"});
+    Atomics.wait(control, 0, 0);
+    return new TextDecoder().decode(inputData.slice(0, Atomics.load(control, 1)));
+  }});
   const stdoutDecoder = new TextDecoder();
   const stderrDecoder = new TextDecoder();
   pyodide.setStdout({write: bytes => {

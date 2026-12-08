@@ -16,10 +16,11 @@
     progress { width: 140px; }
     main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px; height: calc(100vh - 105px); }
     .col { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-    textarea, pre { font: 16px/1.4 ui-monospace, Consolas, monospace; background: #11111b; color: #eee; border: 1px solid #666; border-radius: 6px; padding: 8px; margin: 0; }
+    textarea, input, pre { font: 16px/1.4 ui-monospace, Consolas, monospace; background: #11111b; color: #eee; border: 1px solid #666; border-radius: 6px; padding: 8px; margin: 0; }
     #code { flex: 1; resize: none; tab-size: 4; }
-    #stdin { height: 80px; resize: vertical; }
     #out { flex: 1; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #input-form:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #stdin { flex: 1; min-width: 12em; }
     .err { color: #ff9a9a; }
     @media (max-width: 700px) { main { grid-template-columns: 1fr; height: auto; } #code { min-height: 45vh; } #out { min-height: 25vh; } }
   </style>
@@ -41,12 +42,16 @@
     <div class="col">
       <label for="code">Your code</label>
       <textarea id="code" spellcheck="false"></textarea>
-      <label for="stdin">Input for <code>input()</code> (one line per call)</label>
-      <textarea id="stdin" spellcheck="false"></textarea>
     </div>
     <div class="col">
       <label for="out">Output</label>
       <pre id="out" aria-live="polite"></pre>
+      <form id="input-form" hidden>
+        <label for="stdin">Your answer</label>
+        <input id="stdin" type="text" autocomplete="off">
+        <button type="submit">Send</button>
+        <span id="input-error" role="alert"></span>
+      </form>
     </div>
   </main>
   <script src="app.js"></script>
