@@ -1,4 +1,4 @@
-# Classroom Python Fiddle
+# SnekCharmer
 
 A browser-based Python editor for classroom demonstrations. Each student runs
 Python in their own browser using Pyodide; no code runs on the hosting server,
