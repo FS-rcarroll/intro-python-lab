@@ -1,6 +1,6 @@
 "use strict";
 
-const START = '# Welcome! Press Run to try it.\nname = "Python"\nprint("Hello,", name)\n\nfor i in range(3):\n    print("Count:", i)\n';
+const START = 'greeting = "hello world"\n';
 const code = document.getElementById("code");
 const input = document.getElementById("stdin");
 const inputForm = document.getElementById("input-form");
@@ -53,6 +53,63 @@ document.getElementById("reset").addEventListener("click", () => {
     code.dispatchEvent(new Event("input"));
   }
 });
+
+document.getElementById("clear-output").addEventListener("click", () => {
+  output.textContent = "";
+});
+document.getElementById("export").addEventListener("click", () => {
+  const url = URL.createObjectURL(new Blob([code.value], {type: "text/plain;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "my-code.txt";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+});
+
+const highlight = document.getElementById("highlight");
+const KEYWORDS = new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case".split(" "));
+const BUILTINS = new Set("print input len range int float str bool list dict set tuple abs min max sum round sorted reversed enumerate zip map filter type isinstance open format any all chr ord".split(" "));
+const TOKEN = /(#[^\n]*)|([rRbBfFuU]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderHighlight() {
+  const text = code.value;
+  let html = "";
+  let last = 0;
+  let previousWord = "";
+  TOKEN.lastIndex = 0;
+  for (let match; (match = TOKEN.exec(text));) {
+    html += escapeHtml(text.slice(last, match.index));
+    last = TOKEN.lastIndex;
+    const [token, comment, string, number, word] = match;
+    let kind = "";
+    if (comment) kind = "tok-comment";
+    else if (string) kind = "tok-string";
+    else if (number) kind = "tok-number";
+    else if (KEYWORDS.has(word)) kind = "tok-keyword";
+    else if (previousWord === "def" || previousWord === "class") kind = "tok-def";
+    else if (BUILTINS.has(word)) kind = "tok-builtin";
+    if (word) previousWord = word;
+    html += kind ? `<span class="${kind}">${escapeHtml(token)}</span>` : escapeHtml(token);
+  }
+  html += escapeHtml(text.slice(last));
+  highlight.innerHTML = html + "\n";
+  syncScroll();
+}
+
+function syncScroll() {
+  highlight.scrollTop = code.scrollTop;
+  highlight.scrollLeft = code.scrollLeft;
+}
+
+code.addEventListener("input", renderHighlight);
+code.addEventListener("scroll", syncScroll);
+renderHighlight();
 
 function appendOutput(text, error = false) {
   const span = document.createElement("span");

@@ -21,18 +21,30 @@
     main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px; height: calc(100vh - 105px); }
     .col { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
     textarea, input, pre { font: 16px/1.4 ui-monospace, Consolas, monospace; background: #07170e; color: #f4ecd0; border: 1px solid #b8962e; border-radius: 6px; padding: 8px; margin: 0; }
-    #code { flex: 1; resize: none; tab-size: 4; }
+    .editor { position: relative; flex: 1; min-height: 0; }
+    #highlight, #code { position: absolute; inset: 0; width: 100%; height: 100%; white-space: pre; overflow-wrap: normal; word-wrap: normal; tab-size: 4; letter-spacing: normal; }
+    #highlight { overflow: hidden; pointer-events: none; padding-bottom: 24px; padding-right: 24px; }
+    #code { resize: none; overflow: auto; background: transparent; color: transparent; caret-color: #f5c518; }
+    #code::selection { background: rgba(245, 197, 24, .35); }
+    .tok-keyword { color: #ffd35c; font-weight: bold; }
+    .tok-string { color: #9be28a; }
+    .tok-comment { color: #7fa38a; font-style: italic; }
+    .tok-number { color: #ffa86b; }
+    .tok-builtin { color: #7fd6e0; }
+    .tok-def { color: #d2b6ff; }
     #out { flex: 1; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
     #input-form:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     #stdin { flex: 1; min-width: 12em; }
     .err { color: #ffb4a2; }
-    @media (max-width: 700px) { main { grid-template-columns: 1fr; height: auto; } #code { min-height: 45vh; } #out { min-height: 25vh; } }
+    @media (max-width: 700px) { main { grid-template-columns: 1fr; height: auto; } .editor { min-height: 45vh; } #out { min-height: 25vh; } }
   </style>
 </head>
 <body>
   <header>
     <h1>🐍 SnekCharm</h1>
+    <button id="export" type="button">Export code</button>
     <button id="reset" type="button">Reset code</button>
+    <button id="clear-output" type="button">Clear output</button>
     <button id="stop" type="button" disabled>Stop</button>
     <button id="run" type="button" disabled>Run (Ctrl+Enter)</button>
   </header>
@@ -45,7 +57,10 @@
   <main>
     <div class="col">
       <label for="code">Your code</label>
-      <textarea id="code" spellcheck="false"></textarea>
+      <div class="editor">
+        <pre id="highlight" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" wrap="off"></textarea>
+      </div>
     </div>
     <div class="col">
       <label for="out">Output</label>
