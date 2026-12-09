@@ -40,7 +40,7 @@ function createServer(password) {
     const actual = createHash("sha256").update(supplied).digest();
     if (!timingSafeEqual(expected, actual)) {
       response.writeHead(401, {
-        "WWW-Authenticate": 'Basic realm="Classroom Python", charset="UTF-8"',
+        "WWW-Authenticate": 'Basic realm="SnekCharm", charset="UTF-8"',
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
       });
@@ -105,7 +105,7 @@ if (require.main === module) {
     process.exit(1);
   }
   server.listen(process.env.PORT || 8080, "0.0.0.0", () => {
-    console.log("Classroom Python Fiddle server started.");
+    console.log("SnekCharm server started.");
   });
 }
 
