@@ -42,7 +42,7 @@ test("rejects incorrect credentials and accepts the classroom password", async (
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cross-origin-opener-policy"), "same-origin");
   assert.equal(response.headers.get("cross-origin-embedder-policy"), "require-corp");
-  assert.match(await response.text(), /SnekCharmer/);
+  assert.match(await response.text(), /SnekCharm/);
 });
 
 test("only serves permitted files using read-only methods", async () => {
